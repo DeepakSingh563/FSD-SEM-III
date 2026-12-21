@@ -1,1 +1,24 @@
 @import "tailwindcss";
+
+@media print {
+  body * {
+    visibility: hidden !important;
+  }
+  .printable-slip,
+  .printable-slip * {
+    visibility: visible !important;
+  }
+  .printable-slip {
+    position: fixed !important;
+    inset: 0 !important;
+    width: 100% !important;
+    max-width: none !important;
+    background: #fff !important;
+    padding: 32px !important;
+    box-shadow: none !important;
+    border: none !important;
+  }
+  .no-print {
+    display: none !important;
+  }
+}

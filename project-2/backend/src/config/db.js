@@ -10,9 +10,11 @@ const connectDB = async () => {
     return;
   }
 
+  const dbName = process.env.MONGO_DB_NAME || "hrms_db";
+
   try {
-    const conn = await mongoose.connect(uri);
-    console.log(`MongoDB connected: ${conn.connection.host}`);
+    const conn = await mongoose.connect(uri, { dbName });
+    console.log(`MongoDB connected: ${conn.connection.host} (db: ${conn.connection.name})`);
   } catch (error) {
     console.error("MongoDB connection failed:", error.message);
     process.exit(1);
