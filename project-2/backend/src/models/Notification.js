@@ -26,4 +26,7 @@ const notificationSchema = new mongoose.Schema(
   { timestamps: true }
 );
 
+// Speed up unread badge counts and sorted dropdown queries
+notificationSchema.index({ recipient: 1, isRead: 1, createdAt: -1 });
+
 module.exports = mongoose.model("Notification", notificationSchema);

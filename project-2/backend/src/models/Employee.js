@@ -62,4 +62,7 @@ const employeeSchema = new mongoose.Schema(
   { timestamps: true }
 );
 
+// Speed up directory filters, status toggles, and department counts
+employeeSchema.index({ status: 1, department: 1 });
+
 module.exports = mongoose.model("Employee", employeeSchema);

@@ -128,7 +128,8 @@ const getLeaves = asyncHandler(async (req, res) => {
       populate: { path: "department", select: "name" },
     })
     .populate("reviewedBy", "name employeeId")
-    .sort({ createdAt: -1 });
+    .sort({ createdAt: -1 })
+    .lean();
 
   res.json({ success: true, count: leaves.length, data: leaves });
 });

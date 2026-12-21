@@ -6,14 +6,16 @@ const { createHttpError } = require("../utils/helpers");
 // @route   GET /api/notifications
 // @access  Private
 const getNotifications = asyncHandler(async (req, res) => {
-  const notifications = await Notification.find({ recipient: req.user._id })
-    .sort({ createdAt: -1 })
-    .limit(30);
-
-  const unreadCount = await Notification.countDocuments({
-    recipient: req.user._id,
-    isRead: false,
-  });
+  const [notifications, unreadCount] = await Promise.all([
+    Notification.find({ recipient: req.user._id })
+      .sort({ createdAt: -1 })
+      .limit(30)
+      .lean(),
+    Notification.countDocuments({
+      recipient: req.user._id,
+      isRead: false,
+    }),
+  ]);
 
   res.json({ success: true, unreadCount, data: notifications });
 });

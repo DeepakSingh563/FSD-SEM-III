@@ -68,4 +68,8 @@ leaveSchema.pre("save", function (next) {
   next();
 });
 
+// Speed up role-scoped lists and pending leave badges
+leaveSchema.index({ employee: 1, status: 1 });
+leaveSchema.index({ status: 1, createdAt: -1 });
+
 module.exports = mongoose.model("Leave", leaveSchema);

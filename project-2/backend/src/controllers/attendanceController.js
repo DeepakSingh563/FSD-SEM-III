@@ -130,7 +130,8 @@ const getAttendance = asyncHandler(async (req, res) => {
       populate: { path: "department", select: "name" },
     })
     .sort({ date: -1, createdAt: -1 })
-    .limit(200);
+    .limit(200)
+    .lean();
 
   res.json({ success: true, count: records.length, data: records });
 });

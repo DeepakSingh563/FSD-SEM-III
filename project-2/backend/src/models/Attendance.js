@@ -37,5 +37,7 @@ const attendanceSchema = new mongoose.Schema(
 
 // Prevent duplicate attendance records for the same employee on the same date
 attendanceSchema.index({ employee: 1, date: 1 }, { unique: true });
+// Speed up dashboard today/7-day trend and monthly report queries
+attendanceSchema.index({ date: 1, status: 1 });
 
 module.exports = mongoose.model("Attendance", attendanceSchema);

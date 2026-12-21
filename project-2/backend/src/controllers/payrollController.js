@@ -27,7 +27,8 @@ const getPayrolls = asyncHandler(async (req, res) => {
       select: "name employeeId email designation joiningDate department salary",
       populate: { path: "department", select: "name" },
     })
-    .sort({ year: -1, month: -1, createdAt: -1 });
+    .sort({ year: -1, month: -1, createdAt: -1 })
+    .lean();
 
   res.json({ success: true, count: records.length, data: records });
 });

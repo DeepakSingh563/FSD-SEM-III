@@ -41,22 +41,27 @@ const Employees = () => {
   const [form, setForm] = useState(EMPTY_FORM);
   const [saving, setSaving] = useState(false);
 
-  const loadEmployees = useCallback(async () => {
-    setLoading(true);
-    try {
-      const params = {};
-      if (search.trim()) params.search = search.trim();
-      if (deptFilter) params.department = deptFilter;
-      if (statusFilter) params.status = statusFilter;
+  const loadEmployees = useCallback(
+    async (signal) => {
+      setLoading(true);
+      try {
+        const params = {};
+        if (search.trim()) params.search = search.trim();
+        if (deptFilter) params.department = deptFilter;
+        if (statusFilter) params.status = statusFilter;
 
-      const res = await api.get("/employees", { params });
-      setEmployees(res.data.data || []);
-    } catch (err) {
-      setError(getErrorMessage(err, "Failed to load employees"));
-    } finally {
-      setLoading(false);
-    }
-  }, [search, deptFilter, statusFilter]);
+        const res = await api.get("/employees", { params, signal });
+        setEmployees(res.data.data || []);
+      } catch (err) {
+        if (err.code !== "ERR_CANCELED") {
+          setError(getErrorMessage(err, "Failed to load employees"));
+        }
+      } finally {
+        if (!signal?.aborted) setLoading(false);
+      }
+    },
+    [search, deptFilter, statusFilter]
+  );
 
   useEffect(() => {
     api
@@ -66,8 +71,12 @@ const Employees = () => {
   }, []);
 
   useEffect(() => {
-    const t = setTimeout(loadEmployees, 200);
-    return () => clearTimeout(t);
+    const controller = new AbortController();
+    const t = setTimeout(() => loadEmployees(controller.signal), 250);
+    return () => {
+      clearTimeout(t);
+      controller.abort();
+    };
   }, [loadEmployees]);
 
   const openCreate = () => {

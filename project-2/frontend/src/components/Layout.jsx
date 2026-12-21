@@ -51,8 +51,21 @@ const Layout = () => {
 
   useEffect(() => {
     fetchNotifications();
-    const timer = setInterval(fetchNotifications, 30000);
-    return () => clearInterval(timer);
+
+    // Pause background polling when the tab is hidden, refresh when user returns
+    const timer = setInterval(() => {
+      if (!document.hidden) fetchNotifications();
+    }, 30000);
+
+    const handleVisibility = () => {
+      if (!document.hidden) fetchNotifications();
+    };
+    document.addEventListener("visibilitychange", handleVisibility);
+
+    return () => {
+      clearInterval(timer);
+      document.removeEventListener("visibilitychange", handleVisibility);
+    };
   }, [fetchNotifications]);
 
   useEffect(() => {

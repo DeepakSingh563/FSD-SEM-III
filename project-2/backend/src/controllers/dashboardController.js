@@ -27,23 +27,32 @@ const getDashboardSummary = asyncHandler(async (req, res) => {
     const empId = req.user.employee?._id;
     const monthPrefix = today.slice(0, 7);
 
-    const [todayAttendance, monthAttendance, myPendingLeaves, latestPayroll, employeeDoc] =
-      await Promise.all([
-        Attendance.findOne({ employee: empId, date: today }),
-        Attendance.find({ employee: empId, date: { $regex: `^${monthPrefix}` } }).lean(),
-        Leave.countDocuments({ employee: empId, status: "Pending" }),
-        Payroll.findOne({ employee: empId }).sort({ year: -1, month: -1 }),
-        Employee.findById(empId).select("leaveBalance"),
-      ]);
+    const [
+      todayAttendance,
+      monthAttendance,
+      recentAttendance,
+      myPendingLeaves,
+      latestPayroll,
+      employeeDoc,
+    ] = await Promise.all([
+      Attendance.findOne({ employee: empId, date: today }).lean(),
+      Attendance.find({ employee: empId, date: { $regex: `^${monthPrefix}` } })
+        .select("status workingHours")
+        .lean(),
+      Attendance.find({ employee: empId, date: { $in: last7Dates } })
+        .select("date workingHours")
+        .lean(),
+      Leave.countDocuments({ employee: empId, status: "Pending" }),
+      Payroll.findOne({ employee: empId }).sort({ year: -1, month: -1 }).lean(),
+      Employee.findById(empId).select("leaveBalance").lean(),
+    ]);
 
-    const attendanceTrend = last7Dates.map((date) => {
-      const rec = monthAttendance.find((a) => a.date === date);
-      return {
-        date,
-        label: date.slice(5),
-        hours: rec?.workingHours || 0,
-      };
-    });
+    const recentByDate = new Map(recentAttendance.map((a) => [a.date, a.workingHours || 0]));
+    const attendanceTrend = last7Dates.map((date) => ({
+      date,
+      label: date.slice(5),
+      hours: recentByDate.get(date) || 0,
+    }));
 
     const totalHoursThisMonth = Number(
       monthAttendance.reduce((sum, r) => sum + (r.workingHours || 0), 0).toFixed(2)

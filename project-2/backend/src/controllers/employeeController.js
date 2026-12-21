@@ -53,7 +53,8 @@ const getEmployees = asyncHandler(async (req, res) => {
 
   const employees = await Employee.find(filter)
     .populate("department", "name")
-    .sort({ createdAt: -1 });
+    .sort({ createdAt: -1 })
+    .lean();
 
   res.json({ success: true, count: employees.length, data: employees });
 });

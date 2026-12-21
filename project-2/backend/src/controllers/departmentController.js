@@ -51,7 +51,8 @@ const getDepartmentEmployees = asyncHandler(async (req, res) => {
 
   const employees = await Employee.find({ department: dept._id })
     .select("employeeId name email phone designation status joiningDate")
-    .sort({ name: 1 });
+    .sort({ name: 1 })
+    .lean();
 
   res.json({ success: true, department: dept, data: employees });
 });
